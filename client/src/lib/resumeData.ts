@@ -105,6 +105,68 @@ export const SECTION_DISPLAY_NAMES: Record<string, string> = {
   professional_development: "Professional Development",
 };
 
-export const TEMPLATES = [
-  { id: "classic", label: "Classic", description: "Matches your original resume style" },
+export interface TemplateDetail {
+  id: string;
+  label: string;
+  description: string;
+  details: string[];
+  defaults: FormattingOverrides;
+}
+
+export interface SectionOverride {
+  font_name?: string;
+  font_size?: number;
+  heading_font_name?: string;
+  heading_font_size?: number;
+  heading_fill?: string;
+}
+
+export interface FormattingOverrides {
+  margin_top?: number;
+  margin_bottom?: number;
+  margin_left?: number;
+  margin_right?: number;
+  border_sz?: number;
+  border_space?: number;
+  name_font_name?: string;
+  name_font_size?: number;
+  contact_font_size?: number;
+  heading_font_name?: string;
+  heading_font_size?: number;
+  heading_fill?: string;
+  section_overrides?: Record<string, SectionOverride>;
+}
+
+export const TEMPLATES: TemplateDetail[] = [
+  {
+    id: "classic",
+    label: "Classic",
+    description: "Exact recreation of the original resume",
+    details: [
+      "Font: Calibri throughout",
+      "Name: 22pt bold, ALL CAPS, centered",
+      "Section headings: 11pt, gray fill (#e7e6e6)",
+      "Body text: 9.5pt, justified",
+      "Bullets: square (▪), 0.25in indent",
+      "Margins: 0.5in all sides",
+      "Page border: thin black box",
+      "Job title: bold left, date right-aligned",
+      "Page 2+ header: name left, page right",
+      "Prof. Dev.: two-column layout",
+    ],
+    defaults: {
+      margin_top: 0.5,
+      margin_bottom: 0.5,
+      margin_left: 0.5,
+      margin_right: 0.5,
+      border_sz: 24,
+      border_space: 24,
+      name_font_name: "Calibri",
+      name_font_size: 22,
+      contact_font_size: 10,
+      heading_font_name: "Calibri",
+      heading_font_size: 11,
+      heading_fill: "e7e6e6",
+    },
+  },
 ];

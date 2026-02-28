@@ -1,10 +1,15 @@
 // ExportPanel.tsx
-// Handles DOCX and PDF export by calling the Flask backend API.
-// Shows loading state and error/success toasts.
+// Template selector with detail cards + DOCX/PDF export.
+// Passes formatting_overrides JSON to the Flask backend.
 
 import { Button } from "@/components/ui/button";
-import { Contact, Section, TEMPLATES } from "@/lib/resumeData";
-import { Download, FileText, Loader2 } from "lucide-react";
+import {
+  Contact,
+  FormattingOverrides,
+  Section,
+  TEMPLATES,
+} from "@/lib/resumeData";
+import { CheckCircle2, ChevronDown, ChevronUp, Download, FileText, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -14,9 +19,9 @@ interface Props {
   selectedTemplate: string;
   onTemplateChange: (id: string) => void;
   backendUrl: string;
+  formattingOverrides: FormattingOverrides;
 }
 
-// Build the resume.md content from current state
 function buildMarkdownContent(contact: Contact, sections: Section[]): string {
   const frontMatter = [
     "---",
@@ -42,9 +47,11 @@ export default function ExportPanel({
   selectedTemplate,
   onTemplateChange,
   backendUrl,
+  formattingOverrides,
 }: Props) {
   const [loadingDocx, setLoadingDocx] = useState(false);
   const [loadingPdf, setLoadingPdf] = useState(false);
+  const [expandedTemplate, setExpandedTemplate] = useState<string | null>("classic");
 
   async function doExport(fmt: "docx" | "pdf") {
     const setLoading = fmt === "docx" ? setLoadingDocx : setLoadingPdf;
@@ -59,6 +66,7 @@ export default function ExportPanel({
       formData.append("format", fmt);
       formData.append("order", sectionOrder);
       formData.append("markdown_content", markdownContent);
+      formData.append("formatting_overrides", JSON.stringify(formattingOverrides));
 
       const resp = await fetch(`${backendUrl}/download`, {
         method: "POST",
@@ -91,34 +99,88 @@ export default function ExportPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Template selector */}
+
+      {/* ── Template selector ──────────────────────────────────────── */}
       <div className="flex flex-col gap-2">
-        <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+        <label className="text-[10px] font-medium text-muted-foreground/70 uppercase tracking-wider">
           Template
         </label>
-        <div className="flex flex-col gap-1.5">
-          {TEMPLATES.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => onTemplateChange(t.id)}
-              className={`
-                flex flex-col gap-0.5 px-3 py-2.5 rounded-md border text-left transition-all duration-150
-                ${selectedTemplate === t.id
-                  ? "border-primary/50 bg-primary/10 text-primary"
-                  : "border-white/8 bg-white/3 text-muted-foreground hover:bg-white/6 hover:text-foreground"
-                }
-              `}
-            >
-              <span className="text-sm font-medium">{t.label}</span>
-              <span className="text-xs opacity-70">{t.description}</span>
-            </button>
-          ))}
+        <div className="flex flex-col gap-2">
+          {TEMPLATES.map((t) => {
+            const isSelected = selectedTemplate === t.id;
+            const isExpanded = expandedTemplate === t.id;
+            return (
+              <div
+                key={t.id}
+                className={`
+                  rounded-md border transition-all duration-150 overflow-hidden
+                  ${isSelected
+                    ? "border-primary/50 bg-primary/8"
+                    : "border-white/8 bg-white/3"
+                  }
+                `}
+              >
+                {/* Template header row */}
+                <div className="flex items-center gap-2 px-3 py-2.5">
+                  <button
+                    onClick={() => onTemplateChange(t.id)}
+                    className="flex items-center gap-2 flex-1 min-w-0 text-left"
+                  >
+                    <div
+                      className={`
+                        w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0
+                        ${isSelected ? "border-primary" : "border-white/20"}
+                      `}
+                    >
+                      {isSelected && (
+                        <div className="w-2 h-2 rounded-full bg-primary" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <div className={`text-sm font-medium ${isSelected ? "text-primary" : "text-foreground"}`}>
+                        {t.label}
+                      </div>
+                      <div className="text-[10px] text-muted-foreground/60 truncate">
+                        {t.description}
+                      </div>
+                    </div>
+                  </button>
+                  <button
+                    onClick={() => setExpandedTemplate(isExpanded ? null : t.id)}
+                    className="text-muted-foreground/40 hover:text-muted-foreground transition-colors flex-shrink-0 p-0.5"
+                    title={isExpanded ? "Hide details" : "Show details"}
+                  >
+                    {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                  </button>
+                </div>
+
+                {/* Template detail card */}
+                {isExpanded && (
+                  <div className="px-3 pb-3 pt-1 border-t border-white/6 bg-white/2">
+                    <p className="text-[10px] text-muted-foreground/50 mb-2 font-medium uppercase tracking-wider">
+                      Template Details
+                    </p>
+                    <ul className="flex flex-col gap-1">
+                      {t.details.map((detail, i) => (
+                        <li key={i} className="flex items-start gap-1.5">
+                          <CheckCircle2 size={10} className="text-primary/60 mt-0.5 flex-shrink-0" />
+                          <span className="text-[11px] text-muted-foreground/80 leading-snug">
+                            {detail}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* Export buttons */}
+      {/* ── Export buttons ─────────────────────────────────────────── */}
       <div className="flex flex-col gap-2">
-        <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+        <label className="text-[10px] font-medium text-muted-foreground/70 uppercase tracking-wider">
           Export
         </label>
 
@@ -149,8 +211,8 @@ export default function ExportPanel({
           {loadingPdf ? "Generating PDF…" : "Download PDF"}
         </Button>
 
-        <p className="text-xs text-muted-foreground/50 leading-relaxed mt-1">
-          PDF export requires LibreOffice on the server.
+        <p className="text-[10px] text-muted-foreground/40 leading-relaxed mt-1">
+          PDF export requires LibreOffice on the server. Formatting overrides are applied to both formats.
         </p>
       </div>
     </div>

@@ -1,11 +1,12 @@
 // Home.tsx
 // Executive Suite — three-pane resume generator layout.
-// Left: sidebar (sections + controls) | Center: editor | Right: live preview
+// Left: sidebar (sections / contact / formatting / export) | Center: editor | Right: live preview
 //
 // Design: Deep navy-slate background, periwinkle blue accent, glass morphism.
 
 import ContactEditor from "@/components/ContactEditor";
 import ExportPanel from "@/components/ExportPanel";
+import FormattingPanel from "@/components/FormattingPanel";
 import ResumePreview from "@/components/ResumePreview";
 import SectionEditor from "@/components/SectionEditor";
 import SortableSectionList from "@/components/SortableSectionList";
@@ -14,7 +15,9 @@ import {
   DEFAULT_CONTACT,
   DEFAULT_SECTIONS,
   Contact,
+  FormattingOverrides,
   Section,
+  TEMPLATES,
 } from "@/lib/resumeData";
 import {
   ChevronLeft,
@@ -26,6 +29,7 @@ import {
   Minimize2,
   RefreshCw,
   Settings2,
+  Sliders,
   User,
   ZoomIn,
   ZoomOut,
@@ -33,19 +37,36 @@ import {
 import { useCallback, useMemo, useState } from "react";
 
 // ── Backend URL config ─────────────────────────────────────────────────────
-// The Flask backend is exposed publicly for DOCX/PDF generation.
 const BACKEND_URL = "https://5000-i0k6p90zwuc9iqw5z9r35-c04f4c0b.us1.manus.computer";
 
 // ── Sidebar tab definitions ────────────────────────────────────────────────
-type SidebarTab = "sections" | "contact" | "export";
+type SidebarTab = "sections" | "contact" | "formatting" | "export";
 
 const SIDEBAR_TABS: { id: SidebarTab; label: string; icon: React.ReactNode }[] = [
-  { id: "sections", label: "Sections", icon: <LayoutTemplate size={15} /> },
-  { id: "contact", label: "Contact", icon: <User size={15} /> },
-  { id: "export", label: "Export", icon: <Settings2 size={15} /> },
+  { id: "sections",   label: "Sections",   icon: <LayoutTemplate size={14} /> },
+  { id: "contact",    label: "Contact",    icon: <User size={14} /> },
+  { id: "formatting", label: "Format",     icon: <Sliders size={14} /> },
+  { id: "export",     label: "Export",     icon: <Settings2 size={14} /> },
 ];
 
 const ZOOM_LEVELS = [0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 1.0];
+
+// Default formatting overrides — matches Classic template exactly
+const DEFAULT_FORMATTING: FormattingOverrides = {
+  margin_top: 0.5,
+  margin_bottom: 0.5,
+  margin_left: 0.5,
+  margin_right: 0.5,
+  border_sz: 24,
+  border_space: 24,
+  name_font_name: "Calibri",
+  name_font_size: 22,
+  contact_font_size: 10,
+  heading_font_name: "Calibri",
+  heading_font_size: 11,
+  heading_fill: "e7e6e6",
+  section_overrides: {},
+};
 
 // ── Main component ─────────────────────────────────────────────────────────
 export default function Home() {
@@ -55,11 +76,21 @@ export default function Home() {
   const [activeSectionId, setActiveSectionId] = useState<string>(sections[0]?.id ?? "");
   const [sidebarTab, setSidebarTab] = useState<SidebarTab>("sections");
   const [selectedTemplate, setSelectedTemplate] = useState("classic");
+  const [formattingOverrides, setFormattingOverrides] = useState<FormattingOverrides>(DEFAULT_FORMATTING);
   const [previewMode, setPreviewMode] = useState<"split" | "preview">("split");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [zoomIndex, setZoomIndex] = useState(3); // default 0.75
 
   const zoom = ZOOM_LEVELS[zoomIndex];
+
+  // When template changes, reset formatting to that template's defaults
+  const handleTemplateChange = useCallback((id: string) => {
+    setSelectedTemplate(id);
+    const tpl = TEMPLATES.find((t) => t.id === id);
+    if (tpl) {
+      setFormattingOverrides({ ...tpl.defaults, section_overrides: {} });
+    }
+  }, []);
 
   // ── Derived ──────────────────────────────────────────────────────────────
   const activeSection = useMemo(
@@ -78,10 +109,11 @@ export default function Home() {
   );
 
   const handleReset = useCallback(() => {
-    if (confirm("Reset all content to the default resume? This cannot be undone.")) {
+    if (confirm("Reset all content and formatting to the default resume? This cannot be undone.")) {
       setContact(DEFAULT_CONTACT);
       setSections(DEFAULT_SECTIONS);
       setActiveSectionId(DEFAULT_SECTIONS[0]?.id ?? "");
+      setFormattingOverrides(DEFAULT_FORMATTING);
     }
   }, []);
 
@@ -123,14 +155,14 @@ export default function Home() {
 
         {!sidebarCollapsed && (
           <>
-            {/* Tab bar */}
+            {/* Tab bar — 4 tabs, smaller labels */}
             <div className="flex border-b border-white/8">
               {SIDEBAR_TABS.map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setSidebarTab(tab.id)}
                   className={`
-                    flex-1 flex flex-col items-center gap-0.5 py-2.5 text-xs transition-colors
+                    flex-1 flex flex-col items-center gap-0.5 py-2 text-xs transition-colors
                     ${sidebarTab === tab.id
                       ? "text-primary border-b-2 border-primary bg-primary/5"
                       : "text-muted-foreground hover:text-foreground border-b-2 border-transparent hover:bg-white/3"
@@ -138,7 +170,7 @@ export default function Home() {
                   `}
                 >
                   {tab.icon}
-                  <span className="text-[10px] font-medium">{tab.label}</span>
+                  <span className="text-[9px] font-medium">{tab.label}</span>
                 </button>
               ))}
             </div>
@@ -166,13 +198,22 @@ export default function Home() {
                 <ContactEditor contact={contact} onChange={setContact} />
               )}
 
+              {sidebarTab === "formatting" && (
+                <FormattingPanel
+                  overrides={formattingOverrides}
+                  sections={sections}
+                  onChange={setFormattingOverrides}
+                />
+              )}
+
               {sidebarTab === "export" && (
                 <ExportPanel
                   contact={contact}
                   sections={sections}
                   selectedTemplate={selectedTemplate}
-                  onTemplateChange={setSelectedTemplate}
+                  onTemplateChange={handleTemplateChange}
                   backendUrl={BACKEND_URL}
+                  formattingOverrides={formattingOverrides}
                 />
               )}
             </div>
