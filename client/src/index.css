@@ -1,3 +1,6 @@
+/* Executive Suite — Dark Premium Theme
+   Deep navy-slate background, periwinkle blue accent, glass morphism cards */
+
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -27,11 +30,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -43,74 +41,47 @@
 }
 
 :root {
-  --primary: var(--color-blue-700);
-  --primary-foreground: var(--color-blue-50);
-  --sidebar-primary: var(--color-blue-600);
-  --sidebar-primary-foreground: var(--color-blue-50);
-  --chart-1: var(--color-blue-300);
-  --chart-2: var(--color-blue-500);
-  --chart-3: var(--color-blue-600);
-  --chart-4: var(--color-blue-700);
-  --chart-5: var(--color-blue-800);
-  --radius: 0.65rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.235 0.015 65);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.235 0.015 65);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.235 0.015 65);
-  --secondary: oklch(0.98 0.001 286.375);
-  --secondary-foreground: oklch(0.4 0.015 65);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.141 0.005 285.823);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.623 0.214 259.815);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.235 0.015 65);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.623 0.214 259.815);
-}
+  --radius: 0.5rem;
 
-.dark {
-  --primary: var(--color-blue-700);
-  --primary-foreground: var(--color-blue-50);
-  --sidebar-primary: var(--color-blue-500);
-  --sidebar-primary-foreground: var(--color-blue-50);
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.85 0.005 65);
-  --card: oklch(0.21 0.006 285.885);
-  --card-foreground: oklch(0.85 0.005 65);
-  --popover: oklch(0.21 0.006 285.885);
-  --popover-foreground: oklch(0.85 0.005 65);
-  --secondary: oklch(0.24 0.006 286.033);
-  --secondary-foreground: oklch(0.7 0.005 65);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground:  oklch(0.92 0.005 65);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.488 0.243 264.376);
-  --chart-1: var(--color-blue-300);
-  --chart-2: var(--color-blue-500);
-  --chart-3: var(--color-blue-600);
-  --chart-4: var(--color-blue-700);
-  --chart-5: var(--color-blue-800);
-  --sidebar: oklch(0.21 0.006 285.885);
-  --sidebar-foreground: oklch(0.85 0.005 65);
-  --sidebar-accent: oklch(0.274 0.006 286.033);
-  --sidebar-accent-foreground:  oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.488 0.243 264.376);
+  /* Deep navy-slate dark background */
+  --background: oklch(0.13 0.022 260);
+  --foreground: oklch(0.92 0.008 260);
+
+  /* Cards: slightly lighter than background */
+  --card: oklch(0.17 0.022 260);
+  --card-foreground: oklch(0.92 0.008 260);
+
+  --popover: oklch(0.17 0.022 260);
+  --popover-foreground: oklch(0.92 0.008 260);
+
+  /* Periwinkle blue accent */
+  --primary: oklch(0.62 0.19 255);
+  --primary-foreground: oklch(0.98 0 0);
+
+  --secondary: oklch(0.21 0.022 260);
+  --secondary-foreground: oklch(0.82 0.01 260);
+
+  --muted: oklch(0.20 0.018 260);
+  --muted-foreground: oklch(0.58 0.015 260);
+
+  --accent: oklch(0.62 0.19 255);
+  --accent-foreground: oklch(0.98 0 0);
+
+  --destructive: oklch(0.65 0.22 25);
+  --destructive-foreground: oklch(0.98 0 0);
+
+  --border: oklch(1 0 0 / 0.08);
+  --input: oklch(1 0 0 / 0.10);
+  --ring: oklch(0.62 0.19 255);
+
+  --sidebar: oklch(0.15 0.022 260);
+  --sidebar-foreground: oklch(0.88 0.008 260);
+  --sidebar-primary: oklch(0.62 0.19 255);
+  --sidebar-primary-foreground: oklch(0.98 0 0);
+  --sidebar-accent: oklch(0.20 0.022 260);
+  --sidebar-accent-foreground: oklch(0.88 0.008 260);
+  --sidebar-border: oklch(1 0 0 / 0.07);
+  --sidebar-ring: oklch(0.62 0.19 255);
 }
 
 @layer base {
@@ -119,6 +90,7 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: 'Sora', 'Inter', system-ui, sans-serif;
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
@@ -134,44 +106,151 @@
 }
 
 @layer components {
-  /**
-   * Custom container utility that centers content and adds responsive padding.
-   *
-   * This overrides Tailwind's default container behavior to:
-   * - Auto-center content (mx-auto)
-   * - Add responsive horizontal padding
-   * - Set max-width for large screens
-   *
-   * Usage: <div className="container">...</div>
-   *
-   * For custom widths, use max-w-* utilities directly:
-   * <div className="max-w-6xl mx-auto px-4">...</div>
-   */
   .container {
     width: 100%;
     margin-left: auto;
     margin-right: auto;
-    padding-left: 1rem; /* 16px - mobile padding */
+    padding-left: 1rem;
     padding-right: 1rem;
   }
-
   .flex {
     min-height: 0;
     min-width: 0;
   }
-
   @media (min-width: 640px) {
-    .container {
-      padding-left: 1.5rem; /* 24px - tablet padding */
-      padding-right: 1.5rem;
-    }
+    .container { padding-left: 1.5rem; padding-right: 1.5rem; }
   }
-
   @media (min-width: 1024px) {
-    .container {
-      padding-left: 2rem; /* 32px - desktop padding */
-      padding-right: 2rem;
-      max-width: 1280px; /* Standard content width */
-    }
+    .container { padding-left: 2rem; padding-right: 2rem; max-width: 1280px; }
   }
+}
+
+/* ── Glass morphism card ─────────────────────────────────────────────────── */
+.glass-card {
+  background: oklch(1 0 0 / 0.04);
+  backdrop-filter: blur(12px);
+  border: 1px solid oklch(1 0 0 / 0.09);
+  border-radius: var(--radius);
+}
+
+/* ── Accent glow ─────────────────────────────────────────────────────────── */
+.accent-glow {
+  box-shadow: 0 0 0 1px oklch(0.62 0.19 255 / 0.4), 0 0 20px oklch(0.62 0.19 255 / 0.15);
+}
+
+/* ── Resume preview document ─────────────────────────────────────────────── */
+.resume-doc {
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 10pt;
+  line-height: 1.35;
+  color: #111;
+  background: #fff;
+  border: 2px solid #111;
+  padding: 0.5in;
+  width: 8.5in;
+  min-height: 11in;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+}
+
+.resume-name {
+  text-align: center;
+  font-size: 28pt;
+  font-weight: bold;
+  font-variant: small-caps;
+  letter-spacing: 0.02em;
+  margin-bottom: 4px;
+}
+
+.resume-contact {
+  text-align: center;
+  font-size: 10pt;
+  margin-bottom: 10px;
+  color: #222;
+}
+
+.resume-section { margin-bottom: 8px; }
+
+.resume-section-heading {
+  font-size: 11pt;
+  font-weight: bold;
+  font-variant: small-caps;
+  border-bottom: 1px solid #000;
+  padding-bottom: 1px;
+  margin-bottom: 5px;
+  letter-spacing: 0.05em;
+}
+
+.resume-section-body { font-size: 10pt; }
+.resume-section-body p { margin-bottom: 2px; text-align: justify; }
+
+.work-entry { margin-bottom: 5px; }
+.work-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: bold;
+  font-size: 10pt;
+  gap: 8px;
+}
+.work-title { font-weight: bold; flex: 1; }
+.work-dates { font-weight: bold; white-space: nowrap; }
+
+.work-bullets { margin: 2px 0 0 18px; padding: 0; }
+.work-bullets li { margin-bottom: 1px; text-align: justify; list-style-type: square; }
+
+.skills-line { margin-bottom: 2px; text-align: justify; }
+.education-line { margin-bottom: 2px; }
+
+.prodev-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 16px;
+}
+.prodev-item { font-size: 10pt; font-weight: bold; }
+
+/* ── Scrollbar styling ───────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: oklch(1 0 0 / 0.15); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: oklch(1 0 0 / 0.25); }
+
+/* ── Drag handle ─────────────────────────────────────────────────────────── */
+.drag-handle { cursor: grab; }
+.drag-handle:active { cursor: grabbing; }
+
+/* ── Section editor textarea ─────────────────────────────────────────────── */
+.section-editor {
+  font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  resize: none;
+  background: oklch(0.10 0.018 260);
+  color: oklch(0.88 0.008 260);
+  border: 1px solid oklch(1 0 0 / 0.08);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.section-editor:focus {
+  border-color: oklch(0.62 0.19 255 / 0.6);
+  box-shadow: 0 0 0 2px oklch(0.62 0.19 255 / 0.12);
+}
+
+/* ── Animated gradient border on active section ──────────────────────────── */
+.section-active-border {
+  position: relative;
+}
+.section-active-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  padding: 1px;
+  background: linear-gradient(135deg, oklch(0.62 0.19 255), oklch(0.55 0.22 290));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
 }
