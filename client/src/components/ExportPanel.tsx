@@ -1,6 +1,8 @@
-// ExportPanel.tsx
-// Template selector with detail cards + DOCX/PDF export.
-// Passes formatting_overrides JSON to the Flask backend.
+/**
+ * ExportPanel.tsx
+ * Template selector with detail cards + DOCX/PDF export buttons.
+ * Export logic lives in Home.tsx; this component just shows the UI.
+ */
 
 import { Button } from "@/components/ui/button";
 import {
@@ -11,91 +13,26 @@ import {
 } from "@/lib/resumeData";
 import { CheckCircle2, ChevronDown, ChevronUp, Download, FileText, Loader2 } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 interface Props {
   contact: Contact;
   sections: Section[];
   selectedTemplate: string;
   onTemplateChange: (id: string) => void;
-  backendUrl: string;
   formattingOverrides: FormattingOverrides;
-}
-
-function buildMarkdownContent(contact: Contact, sections: Section[]): string {
-  const frontMatter = [
-    "---",
-    `name: ${contact.name}`,
-    `location: ${contact.location}`,
-    `phone: ${contact.phone}`,
-    `email: ${contact.email}`,
-    `linkedin: ${contact.linkedin}`,
-    "---",
-    "",
-  ].join("\n");
-
-  const sectionContent = sections
-    .map((s) => `# ${s.title}\n\n${s.raw_content}`)
-    .join("\n\n");
-
-  return frontMatter + sectionContent + "\n";
+  loadingDocx: boolean;
+  loadingPdf: boolean;
+  onExport: (fmt: "docx" | "pdf") => void;
 }
 
 export default function ExportPanel({
-  contact,
-  sections,
   selectedTemplate,
   onTemplateChange,
-  backendUrl,
-  formattingOverrides,
+  loadingDocx,
+  loadingPdf,
+  onExport,
 }: Props) {
-  const [loadingDocx, setLoadingDocx] = useState(false);
-  const [loadingPdf, setLoadingPdf] = useState(false);
   const [expandedTemplate, setExpandedTemplate] = useState<string | null>("classic");
-
-  async function doExport(fmt: "docx" | "pdf") {
-    const setLoading = fmt === "docx" ? setLoadingDocx : setLoadingPdf;
-    setLoading(true);
-
-    try {
-      const markdownContent = buildMarkdownContent(contact, sections);
-      const sectionOrder = sections.map((s) => s.id).join(",");
-
-      const formData = new FormData();
-      formData.append("template", selectedTemplate);
-      formData.append("format", fmt);
-      formData.append("order", sectionOrder);
-      formData.append("markdown_content", markdownContent);
-      formData.append("formatting_overrides", JSON.stringify(formattingOverrides));
-
-      const resp = await fetch(`${backendUrl}/download`, {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!resp.ok) {
-        const err = await resp.json().catch(() => ({ error: "Server error" }));
-        throw new Error(err.error || `HTTP ${resp.status}`);
-      }
-
-      const blob = await resp.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${contact.name.replace(/\s+/g, "_")}_Resume.${fmt}`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-
-      toast.success(`${fmt.toUpperCase()} downloaded successfully!`);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Export failed";
-      toast.error(`Export failed: ${message}`);
-    } finally {
-      setLoading(false);
-    }
-  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -185,7 +122,7 @@ export default function ExportPanel({
         </label>
 
         <Button
-          onClick={() => doExport("docx")}
+          onClick={() => onExport("docx")}
           disabled={loadingDocx || loadingPdf}
           className="w-full justify-start gap-2 bg-primary/90 hover:bg-primary text-primary-foreground"
         >
@@ -198,7 +135,7 @@ export default function ExportPanel({
         </Button>
 
         <Button
-          onClick={() => doExport("pdf")}
+          onClick={() => onExport("pdf")}
           disabled={loadingDocx || loadingPdf}
           variant="outline"
           className="w-full justify-start gap-2 border-white/10 bg-white/4 hover:bg-white/8 text-foreground"

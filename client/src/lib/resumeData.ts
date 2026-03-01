@@ -12,11 +12,90 @@ export interface Section {
   id: string;
   title: string;
   raw_content: string;
+  /** If true, the section title is hidden from the DOCX output */
+  hide_title?: boolean;
 }
 
 export interface ResumeData {
   contact: Contact;
   sections: Section[];
+}
+
+// ── Spacing overrides (per-section or global) ─────────────────────────────
+
+export interface SpacingOverride {
+  /** "exact" | "atLeast" | "auto" */
+  line_rule?: "exact" | "atLeast" | "auto";
+  /** Line spacing value in cm */
+  line_cm?: number;
+  /** Paragraph spacing before in cm */
+  space_before_cm?: number;
+  /** Paragraph spacing after in cm */
+  space_after_cm?: number;
+  /** Left indent in cm */
+  indent_left_cm?: number;
+  /** Right indent in cm */
+  indent_right_cm?: number;
+  /** Hanging indent in cm (bullets/subsections) */
+  indent_hanging_cm?: number;
+}
+
+export interface SectionOverride {
+  font_name?: string;
+  font_size?: number;
+  heading_font_name?: string;
+  heading_font_size?: number;
+  heading_fill?: string;
+  /** Spacing for section heading paragraph */
+  heading_spacing?: SpacingOverride;
+  /** Spacing for body paragraphs in this section */
+  body_spacing?: SpacingOverride;
+  /** Spacing for bullet paragraphs in this section */
+  bullet_spacing?: SpacingOverride;
+}
+
+export interface FormattingOverrides {
+  margin_top?: number;
+  margin_bottom?: number;
+  margin_left?: number;
+  margin_right?: number;
+  border_sz?: number;
+  border_space?: number;
+  name_font_name?: string;
+  name_font_size?: number;
+  /** Name line spacing rule: "exact" | "atLeast" | "auto" */
+  name_line_rule?: "exact" | "atLeast" | "auto";
+  /** Name line spacing in cm */
+  name_line_cm?: number;
+  /** Name paragraph spacing before in cm */
+  name_space_before_cm?: number;
+  /** Name paragraph spacing after in cm */
+  name_space_after_cm?: number;
+  contact_font_size?: number;
+  /** Contact line spacing rule */
+  contact_line_rule?: "exact" | "atLeast" | "auto";
+  /** Contact line spacing in cm */
+  contact_line_cm?: number;
+  /** Contact paragraph spacing before in cm */
+  contact_space_before_cm?: number;
+  /** Contact paragraph spacing after in cm */
+  contact_space_after_cm?: number;
+  heading_font_name?: string;
+  heading_font_size?: number;
+  heading_fill?: string;
+  section_overrides?: Record<string, SectionOverride>;
+}
+
+// ── Section version saving ─────────────────────────────────────────────────
+
+export interface SectionVersion {
+  id: string;
+  section_id: string;
+  label: string;
+  raw_content: string;
+  saved_at: string; // ISO timestamp
+  template_id: string; // template it was saved under
+  template_label: string;
 }
 
 // ── Default resume content (Matthew Wise) ─────────────────────────────────
@@ -48,37 +127,33 @@ export const DEFAULT_SECTIONS: Section[] = [
   {
     id: "work_history",
     title: "Work History",
-    raw_content: `**Lead Engineer | Team Lead, Booz Allen Hamilton – Remote, San Antonio, TX**
-*Sep 2024 – Present*
+    raw_content: `### Lead Engineer | Team Lead, Booz Allen Hamilton – Remote, San Antonio, TX | Sep 2024 – Present
 
 - Engineered and delivered enterprise cyber ranges (100 - 200+ endpoints) for hundreds of trainees; translated customer requirements into repeatable, high-fidelity environments; trained and led engineers through delivery and sustainment.
 - Built large SIEM/NSM telemetry environments with realistic user activity, prepped logging for threat hunting, DFIR and analytics.
 - Automated range deployment and adversary emulation with Terraform/Ansible; delivered custom repeatable TTP attack chains
 
-**Forensics Escalation Engineer, Varonis Systems – Remote, San Antonio, TX**
-*Dec 2023 – Sep 2024*
+### Forensics Escalation Engineer, Varonis Systems – Remote, San Antonio, TX | Dec 2023 – Sep 2024
 
 - Developed advanced forensic systems, including a customizable artifact collection system for diverse operating systems and SIEM integration pipeline supporting online/offline methodologies.
 - Led enterprise incident response engagements for many Fortune 500 enterprise clients, municipalities and nations, conducting forensic investigations and creating automated pipelines for secure artifact transfer, significantly improving efficiency.
 - Spearheaded a Managed Data Detection & Response (MDDR) service, valued at over $100M serving as a lead architect and incident commander for multiple mission-critical security initiatives.
 
-**Senior Cyber Threat Hunter, USCYBERCOM/USAF – San Antonio, TX**
-*Jun 2020 – Nov 2023*
+### Senior Cyber Threat Hunter, USCYBERCOM/USAF – San Antonio, TX | Jun 2020 – Nov 2023
 
-- Led international threat-hunting operations with 10+ member team, mitigating 33 intrusions across allied networks.
-- Analyzed 20+ forensic images and 16 malicious files, exposing APT implants and a campaign targeting 44 international sites.
-- Deployed 14,000 endpoint agents across 375 global locations, securing 2 mission-critical networks and developed custom tools, including real-time packet modification application and open-source "Jotunheimr" App Dashboard.
-- Engineered an automated system for hunt tickets based on MITRE Techniques and coordinated with 3rd-party vendors and international Intelligence Community partners to implement comprehensive threat management strategies.
-- Conducted threat hunting across NATO systems, analyzing 10M host/network logs and 193M logs from 1000+ endpoints.
-- Uncovered 9 adversary implants, including 7 previously undiscovered ones, in 3 days - 5 months faster than national average.
-- Established enterprise-level Cyber Lab with automated setup tools, deploying 39-device SIEM domain in under 40 minutes.
+- Led international threat-hunting operations with **10+ member team**, mitigating **33 intrusions** across allied networks.
+- Analyzed **20+ forensic images** and **16 malicious files**, exposing APT implants and a campaign targeting **44 international sites**.
+- Deployed **14,000 endpoint agents** across **375 global locations**, securing **2 mission-critical networks** and developed custom tools, including real-time packet modification application and open-source "Jotunheimr" App Dashboard.
+- Engineered an automated system for hunt tickets based on **MITRE Techniques** and coordinated with **3rd-party vendors** and international Intelligence Community partners to implement comprehensive **threat management strategies**.
+- Conducted threat hunting across NATO systems, analyzing **10M** host/network logs and **193M** logs from **1000+** endpoints.
+- Uncovered **9 adversary implants**, including **7** previously undiscovered ones, in **3 days** - **5 months** faster than national average.
+- Established enterprise-level Cyber Lab with automated setup tools, deploying **39-device SIEM** domain in under **40 minutes**.
 
-**Senior Threat Intelligence Analyst | Datalink Analyst, CONFIDENTIAL**
-*Sep 2016 – May 2020*
+### Senior Threat Intelligence Analyst | Datalink Analyst, CONFIDENTIAL | Sep 2016 – May 2020
 
-- Developed a first of it's kind Python-based report automation tool, increasing efficiency by 90% for 45 personnel for critical reports.
-- Delivered high-impact threat intelligence and developed a comprehensive training curriculum for over 100 next-generation intelligence officers, enhancing their analytical capabilities and operational readiness.
-- Received award from Director of the National Security Agency (DIRNSA) for exceptional contributions to threat intelligence and data link analysis, with national-level impact.`,
+- Developed a first of it's kind **Python-based report automation tool**, increasing efficiency by **90%** for **45 personnel** for critical reports.
+- Delivered **high-impact threat intelligence** and developed a **comprehensive training curriculum** for over **100 next-generation intelligence officers**, enhancing their analytical capabilities and operational readiness.
+- Received award from **Director of the National Security Agency (DIRNSA)** for exceptional contributions to threat intelligence and data link analysis, with national-level impact.`,
   },
   {
     id: "education",
@@ -113,45 +188,22 @@ export interface TemplateDetail {
   defaults: FormattingOverrides;
 }
 
-export interface SectionOverride {
-  font_name?: string;
-  font_size?: number;
-  heading_font_name?: string;
-  heading_font_size?: number;
-  heading_fill?: string;
-}
-
-export interface FormattingOverrides {
-  margin_top?: number;
-  margin_bottom?: number;
-  margin_left?: number;
-  margin_right?: number;
-  border_sz?: number;
-  border_space?: number;
-  name_font_name?: string;
-  name_font_size?: number;
-  contact_font_size?: number;
-  heading_font_name?: string;
-  heading_font_size?: number;
-  heading_fill?: string;
-  section_overrides?: Record<string, SectionOverride>;
-}
-
 export const TEMPLATES: TemplateDetail[] = [
   {
     id: "classic",
     label: "Classic",
-    description: "Exact recreation of the original resume",
+    description: "Exact recreation of the original Matthew Wise resume",
     details: [
       "Font: Calibri throughout",
-      "Name: 22pt bold, ALL CAPS, centered",
-      "Section headings: 11pt, gray fill (#e7e6e6)",
-      "Body text: 9.5pt, justified",
-      "Bullets: square (▪), 0.25in indent",
+      "Name: 22pt bold, ALL CAPS, centered, line spacing 0.4cm Exactly",
+      "Contact: 10pt, centered, line spacing 0.65cm At Least, top border",
+      "Section headings: 11pt, gray fill (#e7e6e6), 3pt before/after",
+      "Body text: 9.5pt, justified, single line spacing",
+      "Bullets: square (▪), 0.25in left indent, 0.18in hanging",
       "Margins: 0.5in all sides",
-      "Page border: thin black box",
-      "Job title: bold left, date right-aligned",
-      "Page 2+ header: name left, page right",
+      "Page border: thin black box (sz=24)",
+      "Job title: bold left, date right-aligned via tab stop",
+      "Page 2+ header: name left, page number right",
       "Prof. Dev.: two-column layout",
     ],
     defaults: {
@@ -163,10 +215,23 @@ export const TEMPLATES: TemplateDetail[] = [
       border_space: 24,
       name_font_name: "Calibri",
       name_font_size: 22,
+      name_line_rule: "exact",
+      name_line_cm: 0.4,
+      name_space_before_cm: 0,
+      name_space_after_cm: 0,
       contact_font_size: 10,
+      contact_line_rule: "atLeast",
+      contact_line_cm: 0.65,
+      contact_space_before_cm: 0,
+      contact_space_after_cm: 0,
       heading_font_name: "Calibri",
       heading_font_size: 11,
       heading_fill: "e7e6e6",
+      section_overrides: {},
     },
   },
 ];
+
+// ── Default formatting (matches Classic template) ──────────────────────────
+
+export const DEFAULT_FORMATTING: FormattingOverrides = { ...TEMPLATES[0].defaults, section_overrides: {} };
