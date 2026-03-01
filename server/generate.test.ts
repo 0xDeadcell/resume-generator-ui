@@ -198,6 +198,81 @@ print('OK')
     expect(existsSync(tmpOutput)).toBe(true);
     try { unlinkSync(tmpOutput); } catch {}
   });
+
+  it("generates DOCX with Word numbering definition for bullets (Symbol font, left=709 twips)", () => {
+    const id = "test_vitest_bullets_" + Date.now();
+    const tmpInput = join(tmpdir(), `resume_input_${id}.json`);
+    const tmpOutput = join(tmpdir(), `resume_output_${id}.docx`);
+    const pyFile = join(tmpdir(), `resume_gen_${id}.py`);
+
+    const inputData = {
+      contact: {
+        name: "Test User",
+        location: "Austin, TX",
+        phone: "(555) 000-0000",
+        email: "test@example.com",
+        linkedin: "",
+      },
+      sections: [
+        {
+          id: "work_history",
+          title: "Work History",
+          raw_content: "### Engineer | Company \u2013 Austin, TX | Jan 2020 \u2013 Present\n- Built a system that does things\n- Deployed 100+ servers across 10 regions",
+        },
+      ],
+      formatting_overrides: {},
+    };
+
+    writeFileSync(tmpInput, JSON.stringify(inputData, null, 2), "utf-8");
+
+    const pyScript = `
+import sys, json, zipfile, xml.etree.ElementTree as ET
+sys.path.insert(0, '/home/ubuntu/resume-generator/src')
+from template_classic import build_docx
+
+with open(${JSON.stringify(tmpInput)}, 'r') as f:
+    data = json.load(f)
+
+build_docx(data, ${JSON.stringify(tmpOutput)}, data.get('formatting_overrides', {}))
+
+# Verify numbering.xml exists and has a Symbol font bullet definition
+with zipfile.ZipFile(${JSON.stringify(tmpOutput)}) as z:
+    names = z.namelist()
+    assert 'word/numbering.xml' in names, 'numbering.xml not found in DOCX'
+    root = ET.fromstring(z.read('word/numbering.xml'))
+    ns = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+    abstract_nums = root.findall(f'{{{ns}}}abstractNum')
+    assert len(abstract_nums) > 0, 'No abstractNum elements found'
+    # Check for Symbol font bullet with left=709
+    found_symbol = False
+    for an in abstract_nums:
+        for lvl in an.findall(f'{{{ns}}}lvl'):
+            rPr = lvl.find(f'{{{ns}}}rPr')
+            pPr = lvl.find(f'{{{ns}}}pPr')
+            if rPr is not None and pPr is not None:
+                rf = rPr.find(f'{{{ns}}}rFonts')
+                ind = pPr.find(f'{{{ns}}}ind')
+                if rf is not None and rf.get(f'{{{ns}}}ascii') == 'Symbol':
+                    if ind is not None and ind.get(f'{{{ns}}}left') == '709':
+                        found_symbol = True
+    assert found_symbol, 'No Symbol font bullet with left=709 found'
+print('OK')
+`;
+    writeFileSync(pyFile, pyScript, "utf-8");
+
+    try {
+      const result = execSync(`python3.11 ${pyFile}`, {
+        timeout: 30000,
+        encoding: "utf-8",
+      });
+      expect(result.trim()).toBe("OK");
+    } finally {
+      [tmpInput, pyFile].forEach(f => { try { unlinkSync(f); } catch {} });
+    }
+
+    expect(existsSync(tmpOutput)).toBe(true);
+    try { unlinkSync(tmpOutput); } catch {}
+  });
 });
 
 // ── Test: Resume data defaults ─────────────────────────────────────────────

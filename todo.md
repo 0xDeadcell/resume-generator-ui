@@ -31,3 +31,16 @@
 - [x] Vitest tests for Python DOCX generation (3 scenarios)
 - [x] Vitest tests for resume data defaults and TEMPLATES
 - [x] All 7 tests passing
+
+## Export Fix & Template Accuracy (Round 2)
+- [x] Diagnose and fix DOCX generation failure (server generate.ts)
+- [x] Extract all metadata from original DOCX (margins, border, fonts, line rules, indents, spacing)
+- [x] Rewrite Classic template to match original DOCX metadata exactly
+- [x] Generate test DOCX and compare visually with original
+
+## Bullet Formatting Fix (Round 3)
+- [x] Replace manual bullet character with proper Word numbering definition
+- [x] Create abstractNum with Symbol font U+00B7, left=709 twips, hanging=360 twips
+- [x] Apply numPr to bullet paragraphs using OxmlElement
+- [x] Add vitest test verifying numbering.xml contains Symbol font bullet definition
+- [x] All 8 tests passing
