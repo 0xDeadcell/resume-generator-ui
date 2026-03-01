@@ -51,3 +51,10 @@
 - [x] Confirmed: Wingdings \uf0a7 matches 14/16 bullets in original DOCX (majority style)
 - [x] Update vitest test to verify Wingdings bullet definition in numbering.xml
 - [x] All 8 tests passing
+
+## Preview vs DOCX Matching (Round 5)
+- [x] Generate DOCX and render to image via LibreOffice for ground truth
+- [x] Capture live preview screenshot
+- [x] Identify all visual differences between preview and DOCX render
+- [x] Fix HTML preview renderer: section heading bottom border, bullet indent (left=48px, hanging=24px), line height 1.08
+- [x] All 8 tests passing
