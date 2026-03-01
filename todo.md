@@ -44,3 +44,10 @@
 - [x] Apply numPr to bullet paragraphs using OxmlElement
 - [x] Add vitest test verifying numbering.xml contains Symbol font bullet definition
 - [x] All 8 tests passing
+
+## Visual Match Fixes (Round 4)
+- [x] Add bottom border (sz=12, space=1) to section headings matching original style 915
+- [x] Change bullet from Symbol U+00B7 (circle) to Wingdings \uf0a7 (filled square ▪) with left=720
+- [x] Confirmed: Wingdings \uf0a7 matches 14/16 bullets in original DOCX (majority style)
+- [x] Update vitest test to verify Wingdings bullet definition in numbering.xml
+- [x] All 8 tests passing

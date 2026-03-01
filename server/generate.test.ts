@@ -243,8 +243,8 @@ with zipfile.ZipFile(${JSON.stringify(tmpOutput)}) as z:
     ns = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
     abstract_nums = root.findall(f'{{{ns}}}abstractNum')
     assert len(abstract_nums) > 0, 'No abstractNum elements found'
-    # Check for Symbol font bullet with left=709
-    found_symbol = False
+    # Check for Wingdings font bullet (filled square \uf0a7) with left=720
+    found_wingdings = False
     for an in abstract_nums:
         for lvl in an.findall(f'{{{ns}}}lvl'):
             rPr = lvl.find(f'{{{ns}}}rPr')
@@ -252,10 +252,10 @@ with zipfile.ZipFile(${JSON.stringify(tmpOutput)}) as z:
             if rPr is not None and pPr is not None:
                 rf = rPr.find(f'{{{ns}}}rFonts')
                 ind = pPr.find(f'{{{ns}}}ind')
-                if rf is not None and rf.get(f'{{{ns}}}ascii') == 'Symbol':
-                    if ind is not None and ind.get(f'{{{ns}}}left') == '709':
-                        found_symbol = True
-    assert found_symbol, 'No Symbol font bullet with left=709 found'
+                if rf is not None and rf.get(f'{{{ns}}}ascii') == 'Wingdings':
+                    if ind is not None and ind.get(f'{{{ns}}}left') == '720':
+                        found_wingdings = True
+    assert found_wingdings, 'No Wingdings font bullet with left=720 found'
 print('OK')
 `;
     writeFileSync(pyFile, pyScript, "utf-8");
