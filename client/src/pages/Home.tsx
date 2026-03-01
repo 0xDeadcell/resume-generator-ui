@@ -33,8 +33,6 @@ import {
   Settings2,
   Sliders,
   User,
-  ZoomIn,
-  ZoomOut,
 } from "lucide-react";
 import { nanoid } from "nanoid";
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -50,8 +48,6 @@ const SIDEBAR_TABS: { id: SidebarTab; label: string; icon: React.ReactNode }[] =
   { id: "export",     label: "Export",     icon: <Settings2 size={13} /> },
   { id: "debug",      label: "Debug",      icon: <Bug size={13} /> },
 ];
-
-const ZOOM_LEVELS = [0.45, 0.5, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 1.0];
 
 // ── Debug log helper ───────────────────────────────────────────────────────
 export interface DebugEntry {
@@ -71,14 +67,11 @@ export default function Home() {
   const [formattingOverrides, setFormattingOverrides] = useState<FormattingOverrides>(DEFAULT_FORMATTING);
   const [previewMode, setPreviewMode] = useState<"split" | "preview">("split");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [zoomIndex, setZoomIndex] = useState(5); // default 0.75
   const [versions, setVersions] = useState<SectionVersion[]>([]);
   const [debugLog, setDebugLog] = useState<DebugEntry[]>([]);
   const [loadingDocx, setLoadingDocx] = useState(false);
   const [loadingPdf, setLoadingPdf] = useState(false);
   const debugEndRef = useRef<HTMLDivElement>(null);
-
-  const zoom = ZOOM_LEVELS[zoomIndex] ?? 0.75;
 
   const addDebug = useCallback((level: DebugEntry["level"], msg: string) => {
     const entry: DebugEntry = { ts: new Date().toLocaleTimeString(), level, msg };
@@ -217,8 +210,6 @@ export default function Home() {
     }
   }, [addDebug]);
 
-  const zoomIn = () => setZoomIndex((i) => Math.min(i + 1, ZOOM_LEVELS.length - 1));
-  const zoomOut = () => setZoomIndex((i) => Math.max(i - 1, 0));
 
   // ── Debug tab ─────────────────────────────────────────────────────────────
   const debugColors: Record<DebugEntry["level"], string> = {
@@ -468,28 +459,6 @@ export default function Home() {
             </span>
           </div>
           <div className="flex items-center gap-2">
-            {/* Zoom controls */}
-            <div className="flex items-center gap-1 bg-white/5 rounded-md px-1 py-0.5 border border-white/8">
-              <button
-                onClick={zoomOut}
-                disabled={zoomIndex === 0}
-                className="p-0.5 text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors"
-                title="Zoom out"
-              >
-                <ZoomOut size={12} />
-              </button>
-              <span className="text-[10px] text-muted-foreground font-mono w-8 text-center">
-                {Math.round(zoom * 100)}%
-              </span>
-              <button
-                onClick={zoomIn}
-                disabled={zoomIndex === ZOOM_LEVELS.length - 1}
-                className="p-0.5 text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors"
-                title="Zoom in"
-              >
-                <ZoomIn size={12} />
-              </button>
-            </div>
             {previewMode === "preview" && (
               <Button
                 size="sm"
@@ -501,35 +470,17 @@ export default function Home() {
                 Split view
               </Button>
             )}
-            <span className="text-[10px] text-muted-foreground/30 hidden lg:block">
-              Updates live
-            </span>
           </div>
         </div>
 
-        {/* Preview body — scrollable, centered with zoom */}
-        <div
-          className="flex-1 overflow-auto bg-[oklch(0.11_0.018_260)]"
-          style={{
-            backgroundImage: `radial-gradient(circle at 1px 1px, oklch(1 0 0 / 0.03) 1px, transparent 0)`,
-            backgroundSize: "24px 24px",
-          }}
-        >
-          <div className="flex justify-center py-8 px-4">
-            <div
-              style={{
-                transform: `scale(${zoom})`,
-                transformOrigin: "top center",
-                marginBottom: `calc((${zoom} - 1) * 1100px)`,
-              }}
-            >
-              <ResumePreview
-                contact={contact}
-                sections={sections.filter(s => !(s as any)._deleted)}
-                formatting={formattingOverrides}
-              />
-            </div>
-          </div>
+        {/* Preview body — LibreOffice-rendered, managed inside ResumePreview */}
+        <div className="flex-1 overflow-hidden flex flex-col">
+          <ResumePreview
+            contact={contact}
+            sections={sections.filter(s => !(s as any)._deleted)}
+            formatting={formattingOverrides}
+            template={selectedTemplate}
+          />
         </div>
       </div>
     </div>

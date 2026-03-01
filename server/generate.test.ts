@@ -308,3 +308,96 @@ describe("Resume data defaults", () => {
     expect(classic?.defaults.name_font_name).toBe("Calibri");
   });
 });
+
+// ── Test: LibreOffice preview pipeline ────────────────────────────────────
+
+describe("LibreOffice preview pipeline", () => {
+  it("generates PNG pages from DOCX via LibreOffice + pdftoppm", () => {
+    const id = "test_vitest_preview_" + Date.now();
+    const tmpInput = join(tmpdir(), `resume_input_${id}.json`);
+    const tmpOutput = join(tmpdir(), `resume_output_${id}.docx`);
+    const pyFile = join(tmpdir(), `resume_preview_${id}.py`);
+
+    const inputData = {
+      contact: {
+        name: "Test User",
+        location: "Austin, TX",
+        phone: "(555) 000-0000",
+        email: "test@example.com",
+        linkedin: "",
+      },
+      sections: [
+        {
+          id: "profile",
+          title: "Profile",
+          raw_content: "**Experienced professional** with skills in testing.",
+        },
+        {
+          id: "work_history",
+          title: "Work History",
+          raw_content: "### Engineer | Company – Austin, TX | Jan 2020 – Present\n- Built systems\n- Deployed infrastructure",
+        },
+      ],
+      formatting_overrides: {},
+    };
+
+    writeFileSync(tmpInput, JSON.stringify(inputData, null, 2), "utf-8");
+
+    const pyScript = `
+import sys, json, os, subprocess, tempfile, base64
+sys.path.insert(0, '/home/ubuntu/resume-generator/src')
+from template_classic import build_docx
+
+with open(${JSON.stringify(tmpInput)}, 'r') as f:
+    data = json.load(f)
+
+build_docx(data, ${JSON.stringify(tmpOutput)}, data.get('formatting_overrides', {}))
+assert os.path.exists(${JSON.stringify(tmpOutput)}), 'DOCX not generated'
+
+# Convert DOCX to PDF via LibreOffice headless
+tmpdir_lo = tempfile.mkdtemp()
+result = subprocess.run(
+    ['libreoffice', '--headless', '--convert-to', 'pdf', '--outdir', tmpdir_lo, ${JSON.stringify(tmpOutput)}],
+    capture_output=True, text=True, timeout=30
+)
+assert result.returncode == 0, f'LibreOffice failed: {result.stderr}'
+
+pdf_files = [f for f in os.listdir(tmpdir_lo) if f.endswith('.pdf')]
+assert len(pdf_files) > 0, 'No PDF generated'
+pdf_path = os.path.join(tmpdir_lo, pdf_files[0])
+
+# Convert PDF to PNG via pdftoppm
+png_prefix = os.path.join(tmpdir_lo, 'page')
+result2 = subprocess.run(
+    ['pdftoppm', '-r', '96', '-png', pdf_path, png_prefix],
+    capture_output=True, text=True, timeout=30
+)
+assert result2.returncode == 0, f'pdftoppm failed: {result2.stderr}'
+
+png_files = sorted([f for f in os.listdir(tmpdir_lo) if f.endswith('.png')])
+assert len(png_files) > 0, 'No PNG pages generated'
+
+# Verify each PNG is a valid PNG (starts with PNG magic bytes)
+for pf in png_files:
+    with open(os.path.join(tmpdir_lo, pf), 'rb') as f:
+        header = f.read(8)
+    assert header[:4] == b'\\x89PNG', f'{pf} is not a valid PNG'
+
+print(f'OK:{len(png_files)}')
+`;
+    writeFileSync(pyFile, pyScript, "utf-8");
+
+    try {
+      const result = execSync(`python3.11 ${pyFile}`, {
+        timeout: 60000,
+        encoding: "utf-8",
+      });
+      expect(result.trim()).toMatch(/^OK:\d+$/);
+      const pageCount = parseInt(result.trim().split(":")[1]);
+      expect(pageCount).toBeGreaterThanOrEqual(1);
+    } finally {
+      [tmpInput, pyFile].forEach(f => { try { unlinkSync(f); } catch {} });
+      try { unlinkSync(tmpOutput); } catch {}
+    }
+  });
+});

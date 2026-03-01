@@ -58,3 +58,15 @@
 - [x] Identify all visual differences between preview and DOCX render
 - [x] Fix HTML preview renderer: section heading bottom border, bullet indent (left=48px, hanging=24px), line height 1.08
 - [x] All 8 tests passing
+
+## LibreOffice Server-Side Preview (Round 6)
+- [x] Add /api/preview Express endpoint: accepts resume JSON, generates DOCX, renders to PNG via LibreOffice headless, returns image bytes
+- [x] Add debounced preview refresh in frontend (600ms after last edit)
+- [x] Replace HTML ResumePreview component with image-based preview that fetches from /api/preview
+- [x] Add loading spinner while preview is rendering
+- [x] Add page navigation for multi-page resumes (prev/next page buttons)
+- [x] Add zoom controls (40%–125%) and refresh button in preview toolbar
+- [x] Add LRU cache (max 20 entries) keyed by content hash for fast re-renders
+- [x] Remove unused zoom state/functions from Home.tsx
+- [x] Write vitest test for LibreOffice DOCX→PDF→PNG pipeline
+- [x] All 9 tests passing
