@@ -111,3 +111,6 @@
 - [x] Replaced LibreOffice with OnlyOffice x2t in both /api/preview and /api/generate PDF export
 - [x] Updated generate.test.ts to test OnlyOffice x2t pipeline
 - [x] All 9 tests passing
+
+## Round 12: Bug Fixes
+- [x] Fix duplicate React key `classic` in ExportPanel template selector — deduplicate allTemplates so custom templates with same id as built-in override the built-in entry

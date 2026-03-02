@@ -81,11 +81,17 @@ export default function ExportPanel({
 
   useEffect(() => { fetchCustomTemplates(); }, []);
 
-  // All templates: built-in + custom
-  const allTemplates: SavedTemplate[] = [
-    ...TEMPLATES.map(t => ({ ...t, isCustom: false })),
-    ...customTemplates,
-  ];
+  // All templates: built-in + custom, deduplicated by id.
+  // Custom templates with the same id as a built-in override the built-in entry.
+  const allTemplates: SavedTemplate[] = (() => {
+    const builtIn = TEMPLATES.map(t => ({ ...t, isCustom: false }));
+    const customIds = new Set(customTemplates.map(t => t.id));
+    // Keep built-ins that don't have a custom override, then append all custom templates
+    return [
+      ...builtIn.filter(t => !customIds.has(t.id)),
+      ...customTemplates,
+    ];
+  })();
 
   async function handleSave() {
     const label = saveMode === "save" ? selectedTemplate : newLabel.trim();
