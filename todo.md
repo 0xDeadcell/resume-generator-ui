@@ -88,3 +88,11 @@
 - [x] Fixed contact line spacing: atLeast 368 twips (was 367 due to cm→pt rounding)
 - [x] Fixed section heading before spacing: first 2 sections get before=0, rest get before=3pt (matches reference exactly)
 - [x] All 9 tests passing
+
+## Round 9: Comprehensive Formatting Match
+- [x] Extract ALL paragraph/run/table formatting from original DOCX XML (spacing, word spacing, char spacing, tab stops, justification, borders, shading, fonts)
+- [x] Generate current output DOCX and extract same properties
+- [x] Diff all properties and identify every discrepancy
+- [x] Fix all discrepancies in template_classic.py (char spacing: 1pt name, 1.5pt headings; Professional Development bold items; WD_ALIGN_PARAGRAPH.JUSTIFY fix)
+- [x] Render side-by-side comparison and verify visual match
+- [x] All tests passing (9/9)
