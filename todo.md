@@ -80,3 +80,11 @@
 - [x] Add /api/templates GET/POST/DELETE endpoints
 - [x] Add template save/create UI in ExportPanel with hard-update option (writes Python file to repo)
 - [x] All 9 tests passing
+
+## Round 8: Contact Editor Fix + Calibri Default + DOCX Comparison
+- [x] Fix ContactEditor layout: stacked label → value → URL vertically, full-width inputs, larger cards, drag-to-reorder
+- [x] Calibri confirmed as only font in both generated and reference DOCX
+- [x] Fixed name line spacing: exact 226 twips (was 225 due to cm→pt rounding)
+- [x] Fixed contact line spacing: atLeast 368 twips (was 367 due to cm→pt rounding)
+- [x] Fixed section heading before spacing: first 2 sections get before=0, rest get before=3pt (matches reference exactly)
+- [x] All 9 tests passing

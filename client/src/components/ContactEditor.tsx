@@ -1,9 +1,9 @@
 // ContactEditor.tsx
 // Editable contact info with support for:
 //   - Editable field labels (e.g. "LinkedIn", "GitHub", "Portfolio")
-//   - Editable values
+//   - Editable values (full-width, stacked below label)
 //   - Optional hyperlink URLs (renders as blue underlined link in DOCX)
-//   - Add / remove / reorder fields
+//   - Add / remove / reorder fields via drag-and-drop
 
 import { Contact, ContactField } from "@/lib/resumeData";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,11 @@ interface Props {
   contact: Contact;
   onChange: (contact: Contact) => void;
 }
+
+const inputCls =
+  "bg-white/5 border border-white/10 rounded-md px-3 py-2 text-sm text-foreground " +
+  "placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/50 " +
+  "focus:ring-1 focus:ring-primary/30 transition-all duration-150 w-full";
 
 function FieldRow({
   field,
@@ -36,84 +41,100 @@ function FieldRow({
 }) {
   const [showUrl, setShowUrl] = useState(!!field.url);
 
-  const inputCls =
-    "bg-white/5 border border-white/10 rounded-md px-2.5 py-1.5 text-sm text-foreground " +
-    "placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/50 " +
-    "focus:ring-1 focus:ring-primary/30 transition-all duration-150 w-full";
-
   return (
     <div
-      className="group flex flex-col gap-1.5 p-2.5 rounded-lg bg-white/3 border border-white/6 hover:border-white/12 transition-all"
+      className="group flex flex-col gap-2.5 p-3 rounded-lg bg-white/4 border border-white/8 hover:border-white/16 transition-all"
       draggable
       onDragStart={() => onDragStart(index)}
       onDragOver={(e) => { e.preventDefault(); onDragOver(e, index); }}
       onDrop={() => onDrop(index)}
     >
-      {/* Row 1: drag handle + label + value + remove */}
-      <div className="flex items-center gap-1.5">
-        <GripVertical
-          size={13}
-          className="text-muted-foreground/30 group-hover:text-muted-foreground/60 cursor-grab flex-shrink-0 mt-0.5"
-        />
-        {/* Label (editable) */}
+      {/* Header row: drag handle + field number + actions */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-1.5">
+          <GripVertical
+            size={14}
+            className="text-muted-foreground/30 group-hover:text-muted-foreground/60 cursor-grab flex-shrink-0"
+          />
+          <span className="text-[10px] text-muted-foreground/40 font-mono">
+            Field {index + 1}
+          </span>
+        </div>
+        <div className="flex items-center gap-1">
+          {/* Link toggle */}
+          <button
+            onClick={() => setShowUrl((v) => !v)}
+            className={`p-1.5 rounded-md transition-colors ${
+              showUrl || field.url
+                ? "text-blue-400 bg-blue-400/10 hover:bg-blue-400/20"
+                : "text-muted-foreground/40 hover:text-muted-foreground hover:bg-white/5"
+            }`}
+            title={showUrl ? "Hide URL" : "Add hyperlink URL"}
+          >
+            <Link size={13} />
+          </button>
+          {/* Remove */}
+          <button
+            onClick={onRemove}
+            disabled={total <= 1}
+            className="p-1.5 rounded-md text-muted-foreground/40 hover:text-red-400 hover:bg-red-400/10 disabled:opacity-20 transition-colors"
+            title="Remove field"
+          >
+            <Trash2 size={13} />
+          </button>
+        </div>
+      </div>
+
+      {/* Label input — full width */}
+      <div className="flex flex-col gap-1">
+        <span className="text-[10px] font-medium text-muted-foreground/60 uppercase tracking-wider">
+          Label <span className="normal-case font-normal">(optional — shown before value)</span>
+        </span>
         <input
           type="text"
           value={field.label}
-          placeholder="Label (optional)"
+          placeholder="e.g. LinkedIn, GitHub, Portfolio"
           onChange={(e) => onChange({ ...field, label: e.target.value })}
-          className={`${inputCls} w-28 flex-shrink-0`}
-          title="Field label (shown before value, e.g. 'LinkedIn')"
+          className={inputCls}
+          title="Field label shown before the value in the contact line"
         />
-        {/* Value */}
+      </div>
+
+      {/* Value input — full width */}
+      <div className="flex flex-col gap-1">
+        <span className="text-[10px] font-medium text-muted-foreground/60 uppercase tracking-wider">
+          Value
+        </span>
         <input
           type="text"
           value={field.value}
-          placeholder="Value"
+          placeholder="e.g. Austin, TX  |  (916) 555-1234  |  Matthew Wise"
           onChange={(e) => onChange({ ...field, value: e.target.value })}
           className={inputCls}
         />
-        {/* Link toggle */}
-        <button
-          onClick={() => setShowUrl((v) => !v)}
-          className={`p-1 rounded transition-colors flex-shrink-0 ${
-            showUrl || field.url
-              ? "text-blue-400 hover:text-blue-300"
-              : "text-muted-foreground/40 hover:text-muted-foreground"
-          }`}
-          title={showUrl ? "Hide URL" : "Add hyperlink URL"}
-        >
-          <Link size={13} />
-        </button>
-        {/* Remove */}
-        <button
-          onClick={onRemove}
-          disabled={total <= 1}
-          className="p-1 rounded text-muted-foreground/40 hover:text-red-400 disabled:opacity-20 transition-colors flex-shrink-0"
-          title="Remove field"
-        >
-          <Trash2 size={13} />
-        </button>
       </div>
 
-      {/* Row 2: URL input (shown when toggled) */}
+      {/* URL input — shown when link icon is toggled or URL already set */}
       {(showUrl || field.url) && (
-        <div className="flex items-center gap-1.5 pl-5">
-          <span className="text-[10px] text-blue-400/70 flex-shrink-0 w-28">URL</span>
-          <div className="flex items-center gap-1 flex-1">
+        <div className="flex flex-col gap-1">
+          <span className="text-[10px] font-medium text-blue-400/70 uppercase tracking-wider">
+            Hyperlink URL <span className="normal-case font-normal text-muted-foreground/50">(value will appear blue &amp; underlined in DOCX)</span>
+          </span>
+          <div className="flex items-center gap-1.5">
             <input
               type="url"
               value={field.url}
-              placeholder="https://..."
+              placeholder="https://linkedin.com/in/your-profile"
               onChange={(e) => onChange({ ...field, url: e.target.value })}
-              className={`${inputCls} text-blue-300/80`}
+              className={`${inputCls} text-blue-300/80 border-blue-400/20 focus:border-blue-400/50`}
             />
             {field.url && (
               <button
                 onClick={() => { onChange({ ...field, url: "" }); setShowUrl(false); }}
-                className="p-1 text-muted-foreground/40 hover:text-red-400 transition-colors flex-shrink-0"
+                className="p-1.5 text-muted-foreground/40 hover:text-red-400 hover:bg-red-400/10 rounded-md transition-colors flex-shrink-0"
                 title="Clear URL"
               >
-                <X size={11} />
+                <X size={12} />
               </button>
             )}
           </div>
@@ -165,15 +186,10 @@ export default function ContactEditor({ contact, onChange }: Props) {
 
   const fields = contact.fields ?? [];
 
-  const inputCls =
-    "bg-white/5 border border-white/10 rounded-md px-3 py-2 text-sm text-foreground " +
-    "placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/50 " +
-    "focus:ring-1 focus:ring-primary/30 transition-all duration-150 w-full";
-
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {/* Name field */}
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1.5">
         <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
           Full Name
         </label>
@@ -186,18 +202,19 @@ export default function ContactEditor({ contact, onChange }: Props) {
         />
       </div>
 
+      {/* Divider */}
+      <div className="border-t border-white/8" />
+
       {/* Contact fields */}
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
             Contact Fields
           </label>
-          <span className="text-[10px] text-muted-foreground/50">drag to reorder</span>
+          <span className="text-[10px] text-muted-foreground/40">drag to reorder</span>
         </div>
-        <p className="text-[10px] text-muted-foreground/50 mb-1">
-          Click <Link size={10} className="inline" /> to add a hyperlink URL — the value will appear blue &amp; underlined in the DOCX.
-        </p>
-        <div className="flex flex-col gap-2">
+
+        <div className="flex flex-col gap-3">
           {fields.map((field, idx) => (
             <FieldRow
               key={idx}
@@ -212,13 +229,14 @@ export default function ContactEditor({ contact, onChange }: Props) {
             />
           ))}
         </div>
+
         <Button
           size="sm"
           variant="outline"
-          className="mt-1 gap-1.5 text-xs h-7 border-dashed border-white/20 text-muted-foreground hover:text-foreground"
+          className="mt-1 gap-2 text-xs h-8 border-dashed border-white/20 text-muted-foreground hover:text-foreground hover:border-white/40"
           onClick={handleAdd}
         >
-          <Plus size={12} />
+          <Plus size={13} />
           Add field
         </Button>
       </div>
