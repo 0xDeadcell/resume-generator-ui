@@ -104,3 +104,10 @@
 - [x] Update template_classic.py page border: color=auto, display=allPages, zOrder=front (matches original exactly)
 - [x] Verify preview shows correct border after fix
 - [x] All tests passing (9/9)
+
+## Round 11: Replace Preview Pipeline for Word-Faithful Rendering
+- [x] Research Word-faithful DOCX rendering options — chose OnlyOffice Document Builder x2t (67MB, no server needed)
+- [x] Installed OnlyOffice Document Builder v9.3.0 with Calibri-compatible fonts (Carlito symlinked as Calibri)
+- [x] Replaced LibreOffice with OnlyOffice x2t in both /api/preview and /api/generate PDF export
+- [x] Updated generate.test.ts to test OnlyOffice x2t pipeline
+- [x] All 9 tests passing
