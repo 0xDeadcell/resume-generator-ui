@@ -35,8 +35,19 @@ import {
   User,
 } from "lucide-react";
 import { nanoid } from "nanoid";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+
+// ── localStorage auto-save key ─────────────────────────────────────────────
+const LS_KEY = "resume_generator_state_v2";
+
+interface SavedState {
+  contact: Contact;
+  sections: Section[];
+  selectedTemplate: string;
+  formattingOverrides: FormattingOverrides;
+  savedAt: string;
+}
 
 // ── Sidebar tab definitions ────────────────────────────────────────────────
 type SidebarTab = "sections" | "contact" | "formatting" | "export" | "debug";
@@ -72,6 +83,63 @@ export default function Home() {
   const [loadingDocx, setLoadingDocx] = useState(false);
   const [loadingPdf, setLoadingPdf] = useState(false);
   const debugEndRef = useRef<HTMLDivElement>(null);
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // ── localStorage restore on mount ────────────────────────────────────────
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return;
+      const saved: SavedState = JSON.parse(raw);
+      if (!saved.contact || !saved.sections) return;
+      setContact(saved.contact);
+      setSections(saved.sections);
+      setActiveSectionId(saved.sections[0]?.id ?? "");
+      if (saved.selectedTemplate) setSelectedTemplate(saved.selectedTemplate);
+      if (saved.formattingOverrides) setFormattingOverrides(saved.formattingOverrides);
+      const when = saved.savedAt
+        ? new Date(saved.savedAt).toLocaleString()
+        : "previously";
+      toast.success(`Resume restored from auto-save (${when})`, {
+        duration: 6000,
+        action: {
+          label: "Clear saved data",
+          onClick: () => {
+            localStorage.removeItem(LS_KEY);
+            setContact(DEFAULT_CONTACT);
+            setSections(DEFAULT_SECTIONS);
+            setActiveSectionId(DEFAULT_SECTIONS[0]?.id ?? "");
+            setFormattingOverrides(DEFAULT_FORMATTING);
+            setSelectedTemplate("classic");
+            toast.info("Cleared — using default resume");
+          },
+        },
+      });
+    } catch {
+      // ignore parse errors
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ── localStorage auto-save on every change (debounced 1.5s) ──────────────
+  useEffect(() => {
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = setTimeout(() => {
+      try {
+        const state: SavedState = {
+          contact,
+          sections,
+          selectedTemplate,
+          formattingOverrides,
+          savedAt: new Date().toISOString(),
+        };
+        localStorage.setItem(LS_KEY, JSON.stringify(state));
+      } catch {
+        // storage full or unavailable — silently ignore
+      }
+    }, 1500);
+    return () => { if (saveTimerRef.current) clearTimeout(saveTimerRef.current); };
+  }, [contact, sections, selectedTemplate, formattingOverrides]);
 
   const addDebug = useCallback((level: DebugEntry["level"], msg: string) => {
     const entry: DebugEntry = { ts: new Date().toLocaleTimeString(), level, msg };
@@ -202,13 +270,39 @@ export default function Home() {
   // ── Reset ─────────────────────────────────────────────────────────────────
   const handleReset = useCallback(() => {
     if (confirm("Reset all content and formatting to the default resume? This cannot be undone.")) {
+      localStorage.removeItem(LS_KEY);
       setContact(DEFAULT_CONTACT);
       setSections(DEFAULT_SECTIONS);
       setActiveSectionId(DEFAULT_SECTIONS[0]?.id ?? "");
       setFormattingOverrides(DEFAULT_FORMATTING);
+      setSelectedTemplate("classic");
       addDebug("warn", "Reset to defaults");
+      toast.info("Reset to default resume");
     }
   }, [addDebug]);
+
+  // ── Navigate-to-section from preview click/right-click ────────────────────
+  const handleNavigateToSection = useCallback((target: string) => {
+    if (target === "contact") {
+      setSidebarTab("contact");
+      setSidebarCollapsed(false);
+    } else if (target === "formatting") {
+      setSidebarTab("formatting");
+      setSidebarCollapsed(false);
+    } else {
+      // Find the section by id
+      const sec = sections.find(s => s.id === target);
+      if (sec) {
+        setSidebarTab("sections");
+        setSidebarCollapsed(false);
+        setActiveSectionId(target);
+        if (previewMode === "split") {
+          // Editor is visible — nothing else needed
+        }
+        toast.info(`Navigated to "${sec.title}" section`);
+      }
+    }
+  }, [sections, previewMode]);
 
 
   // ── Debug tab ─────────────────────────────────────────────────────────────
@@ -482,8 +576,9 @@ export default function Home() {
             template={selectedTemplate}
             onFormattingChange={(overrides) => {
               setFormattingOverrides(prev => ({ ...prev, ...overrides }));
-              addDebug("success", `Fit-to-page applied margins: ${JSON.stringify(overrides)}`);
+              addDebug("success", `Fit-to-page applied: ${JSON.stringify(overrides)}`);
             }}
+            onNavigateToSection={handleNavigateToSection}
           />
         </div>
       </div>

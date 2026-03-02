@@ -291,7 +291,7 @@ describe("Resume data defaults", () => {
 
   it("DEFAULT_FORMATTING has correct Classic template defaults", async () => {
     const { DEFAULT_FORMATTING } = await import("../client/src/lib/resumeData");
-    expect(DEFAULT_FORMATTING.margin_top).toBe(0.5);
+    expect(DEFAULT_FORMATTING.margin_top).toBe(0.5625); // matches original DOCX (0.5625")
     expect(DEFAULT_FORMATTING.margin_left).toBe(0.5);
     expect(DEFAULT_FORMATTING.border_sz).toBe(24);
     expect(DEFAULT_FORMATTING.name_font_name).toBe("Calibri");

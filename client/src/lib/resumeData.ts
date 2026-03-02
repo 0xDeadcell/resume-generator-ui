@@ -96,7 +96,15 @@ export interface FormattingOverrides {
   heading_font_name?: string;
   heading_font_size?: number;
   heading_fill?: string;
+  /** Page size preset: 'us_letter' | 'a4' | 'legal' | 'a5' | 'b5' | 'custom' */
+  page_size?: string;
+  /** Custom page width in inches (only used when page_size='custom') */
+  page_width_in?: number;
+  /** Custom page height in inches (only used when page_size='custom') */
+  page_height_in?: number;
   section_overrides?: Record<string, SectionOverride>;
+  /** Body text font size override in pt (used by fit-to-page font fallback) */
+  body_font_size?: number;
 }
 
 // ── Section version saving ─────────────────────────────────────────────────
@@ -222,7 +230,7 @@ export const TEMPLATES: TemplateDetail[] = [
       "Prof. Dev.: two-column layout",
     ],
     defaults: {
-      margin_top: 0.5,
+      margin_top: 0.5625,
       margin_bottom: 0.5,
       margin_left: 0.5,
       margin_right: 0.5,

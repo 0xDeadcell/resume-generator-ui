@@ -128,3 +128,17 @@
 - [x] Compare-with-original mode: upload any .docx, render via OnlyOffice x2t, show side-by-side with generated preview with page navigation
 - [x] Added /api/preview/pagecount and /api/preview/upload server endpoints
 - [x] All 9 tests passing (TypeScript clean)
+
+## Round 15: Major Feature Set
+- [x] Fix preview rendering scale — page-size-aware width calculation in ResumePreview (uses actual page dimensions)
+- [x] Hyperlink color #0563C1 applied to contact links (already in template_classic.py _add_hyperlink)
+- [x] localStorage auto-save: persist contact+sections+formatting on every change (1.5s debounce), restore on load with toast + "Clear saved data" action
+- [x] Fit-font-size fallback: after margins reach 0.25", reduce body font 9.5→9→8.5→8pt until fits on 1 page
+- [x] Page size selector: US Letter (default), A4, Legal, A5, B5, Custom — already in FormattingPanel, preview uses correct page dimensions
+- [x] Overlay compare mode: blend generated and original at adjustable opacity slider
+- [x] Diff highlighting: CSS difference blend mode overlay to highlight differences
+- [x] Click-to-edit: clicking a region in preview navigates to that section's editor tab via onNavigateToSection
+- [x] Right-click context menu on preview: shows section-specific formatting options (edit content, format section, page margins, fit to page, refresh)
+- [x] Default top margin changed from 0.5" to 0.5625" to match original DOCX
+- [x] body_font_size global override added to Python template (used by fit-font-size fallback)
+- [x] All 9 tests passing

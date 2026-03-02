@@ -20,7 +20,7 @@ const LINE_RULES = [
 ];
 
 const DEFAULT_OVERRIDES: FormattingOverrides = {
-  margin_top: 0.5, margin_bottom: 0.5, margin_left: 0.5, margin_right: 0.5,
+  margin_top: 0.5625, margin_bottom: 0.5, margin_left: 0.5, margin_right: 0.5,
   border_sz: 24, border_space: 24,
   name_font_name: "Calibri", name_font_size: 22,
   name_line_rule: "exact", name_line_cm: 0.4,
@@ -213,6 +213,33 @@ export default function FormattingPanel({ overrides, sections, onChange }: Props
 
   return (
     <div className="flex flex-col gap-0.5 text-foreground">
+
+      {/* Page Size */}
+      <Card title="Page Size" defaultOpen>
+        <Row label="Size">
+          <select
+            value={overrides.page_size ?? "us_letter"}
+            onChange={e => set("page_size", e.target.value)}
+            className="flex-1 text-[11px] bg-white/5 border border-white/10 rounded px-1.5 py-0.5 text-foreground focus:outline-none focus:border-primary/50">
+            <option value="us_letter" className="bg-[oklch(0.18_0.01_260)]">US Letter (8.5 × 11 in)</option>
+            <option value="a4" className="bg-[oklch(0.18_0.01_260)]">A4 (8.27 × 11.69 in)</option>
+            <option value="legal" className="bg-[oklch(0.18_0.01_260)]">US Legal (8.5 × 14 in)</option>
+            <option value="a5" className="bg-[oklch(0.18_0.01_260)]">A5 (5.83 × 8.27 in)</option>
+            <option value="b5" className="bg-[oklch(0.18_0.01_260)]">B5 (6.93 × 9.84 in)</option>
+            <option value="custom" className="bg-[oklch(0.18_0.01_260)]">Custom…</option>
+          </select>
+        </Row>
+        {(overrides.page_size ?? "us_letter") === "custom" && (
+          <>
+            <Row label="Width (in)">
+              <NumInput value={overrides.page_width_in ?? 8.5} onChange={v => set("page_width_in", v)} step={0.1} min={3} max={24} unit="in" />
+            </Row>
+            <Row label="Height (in)">
+              <NumInput value={overrides.page_height_in ?? 11.0} onChange={v => set("page_height_in", v)} step={0.1} min={3} max={36} unit="in" />
+            </Row>
+          </>
+        )}
+      </Card>
 
       {/* Page Margins */}
       <Card title="Page Margins" defaultOpen>
