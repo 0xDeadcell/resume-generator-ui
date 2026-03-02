@@ -91,15 +91,9 @@ export default function ResumePreview({ contact, sections, formatting, template 
     }
   }, [contact, sections, formatting, template]);
 
-  // Debounced refresh: wait 600ms after last change before fetching
+  // Instant refresh: fire immediately but cancel any in-flight request first
   useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      fetchPreview();
-    }, 600);
-    return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-    };
+    fetchPreview();
   }, [fetchPreview]);
 
   // Cleanup on unmount

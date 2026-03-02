@@ -11,10 +11,14 @@
 
 import { Router } from "express";
 import { execSync } from "child_process";
-import { writeFileSync, readFileSync, unlinkSync, existsSync, mkdirSync } from "fs";
+import { writeFileSync, readFileSync, unlinkSync, existsSync, mkdirSync, readdirSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { randomBytes, createHash } from "crypto";
+
+// Directory where custom template JSON files are persisted
+const TEMPLATES_DIR = "/home/ubuntu/resume-generator/templates";
+if (!existsSync(TEMPLATES_DIR)) mkdirSync(TEMPLATES_DIR, { recursive: true });
 
 const router = Router();
 
@@ -277,6 +281,91 @@ router.post("/api/preview", async (req, res) => {
   } catch (err: any) {
     console.error("[preview] Unexpected error:", err);
     res.status(500).json({ error: err.message || "Unknown error" });
+  }
+});
+
+/**
+ * GET /api/templates
+ * Returns a list of all saved custom templates (from the templates directory).
+ * Each entry: { id, label, description, defaults, createdAt }
+ */
+router.get("/api/templates", (_req, res) => {
+  try {
+    const files = readdirSync(TEMPLATES_DIR).filter(f => f.endsWith(".json"));
+    const templates = files.map(f => {
+      try {
+        const raw = readFileSync(join(TEMPLATES_DIR, f), "utf-8");
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }).filter(Boolean);
+    res.json({ templates });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * POST /api/templates
+ * Save or update a custom template.
+ * Body: { id, label, description, details, defaults, hardUpdate? }
+ * If hardUpdate=true, also writes a Python template file based on classic.
+ */
+router.post("/api/templates", (req, res) => {
+  try {
+    const { id, label, description, details, defaults, hardUpdate } = req.body;
+    if (!id || !label) {
+      return res.status(400).json({ error: "id and label are required" });
+    }
+    // Sanitize id: only alphanumeric + underscore
+    const safeId = String(id).replace(/[^a-z0-9_]/gi, "_").toLowerCase();
+    const template = {
+      id: safeId,
+      label: String(label),
+      description: String(description || ""),
+      details: Array.isArray(details) ? details : [],
+      defaults: defaults ?? {},
+      createdAt: new Date().toISOString(),
+    };
+    const filePath = join(TEMPLATES_DIR, `${safeId}.json`);
+    writeFileSync(filePath, JSON.stringify(template, null, 2), "utf-8");
+    console.log(`[templates] Saved template: ${safeId}`);
+
+    // Hard update: copy template_classic.py as template_<id>.py with a comment header
+    if (hardUpdate) {
+      const classicSrc = join("/home/ubuntu/resume-generator/src", "template_classic.py");
+      const newTplPath = join("/home/ubuntu/resume-generator/src", `template_${safeId}.py`);
+      if (existsSync(classicSrc)) {
+        const classicContent = readFileSync(classicSrc, "utf-8");
+        const header = `# Template: ${label}\n# Based on: classic\n# Created: ${new Date().toISOString()}\n# Formatting defaults baked in via JSON: ${filePath}\n\n`;
+        writeFileSync(newTplPath, header + classicContent, "utf-8");
+        console.log(`[templates] Hard-updated Python template: ${newTplPath}`);
+      }
+    }
+
+    res.json({ ok: true, template });
+  } catch (err: any) {
+    console.error("[templates] Save error:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * DELETE /api/templates/:id
+ * Delete a custom template by id.
+ */
+router.delete("/api/templates/:id", (req, res) => {
+  try {
+    const safeId = String(req.params.id).replace(/[^a-z0-9_]/gi, "_").toLowerCase();
+    const filePath = join(TEMPLATES_DIR, `${safeId}.json`);
+    if (existsSync(filePath)) {
+      unlinkSync(filePath);
+      console.log(`[templates] Deleted template: ${safeId}`);
+    }
+    res.json({ ok: true });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
   }
 });
 

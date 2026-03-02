@@ -1,11 +1,24 @@
 // ── Types ─────────────────────────────────────────────────────────────────
 
+export interface ContactField {
+  /** Display label shown before the value (e.g. "LinkedIn"). Empty string = no label. */
+  label: string;
+  /** The visible text value (e.g. "Matthew Wise", "(916) 792-2861") */
+  value: string;
+  /** Optional URL. If set, the value renders as a hyperlink in the DOCX. */
+  url: string;
+}
+
 export interface Contact {
   name: string;
-  location: string;
-  phone: string;
-  email: string;
-  linkedin: string;
+  /** Structured contact fields shown on the contact line (location, phone, email, links…) */
+  fields: ContactField[];
+  // Legacy flat fields kept for backward compat — prefer `fields`
+  location?: string;
+  phone?: string;
+  email?: string;
+  linkedin?: string;
+  linkedin_url?: string;
 }
 
 export interface Section {
@@ -102,10 +115,12 @@ export interface SectionVersion {
 
 export const DEFAULT_CONTACT: Contact = {
   name: "Matthew Wise",
-  location: "Austin, TX",
-  phone: "(916) 792-2861",
-  email: "matt2wise+resume@gmail.com",
-  linkedin: "Matthew Wise",
+  fields: [
+    { label: "", value: "Austin, TX", url: "" },
+    { label: "", value: "(916) 792-2861", url: "" },
+    { label: "", value: "matt2wise+resume@gmail.com", url: "mailto:matt2wise+resume@gmail.com" },
+    { label: "LinkedIn", value: "Matthew Wise", url: "https://www.linkedin.com/in/matthew-wise-cyber/" },
+  ],
 };
 
 export const DEFAULT_SECTIONS: Section[] = [

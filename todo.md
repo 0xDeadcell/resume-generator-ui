@@ -70,3 +70,13 @@
 - [x] Remove unused zoom state/functions from Home.tsx
 - [x] Write vitest test for LibreOffice DOCX→PDF→PNG pipeline
 - [x] All 9 tests passing
+
+## Round 7: Exact Formatting Match + Instant Preview + Hyperlinks + Template System
+- [x] Analyze reference PDF to extract exact formatting values (margin_top=0.5625in, body 9.5pt, tech skills 9pt, profile after=6pt)
+- [x] Fix default formatting to match reference exactly
+- [x] Remove preview debounce for instant refresh on every change
+- [x] Add ContactField type with label/value/url; rewrite ContactEditor with editable labels, values, URLs, add/remove/reorder
+- [x] Support hyperlinks in DOCX contact line (LinkedIn and email verified in generated DOCX)
+- [x] Add /api/templates GET/POST/DELETE endpoints
+- [x] Add template save/create UI in ExportPanel with hard-update option (writes Python file to repo)
+- [x] All 9 tests passing
