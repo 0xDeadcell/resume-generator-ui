@@ -96,3 +96,11 @@
 - [x] Fix all discrepancies in template_classic.py (char spacing: 1pt name, 1.5pt headings; Professional Development bold items; WD_ALIGN_PARAGRAPH.JUSTIFY fix)
 - [x] Render side-by-side comparison and verify visual match
 - [x] All tests passing (9/9)
+
+## Round 10: Preview Refresh Fix + Page Border Match
+- [x] Diagnose why live preview is not updating on edits
+- [x] Fix preview refresh: replaced unstable useCallback+useEffect with JSON.stringify comparison via lastPayloadRef — only fires when content actually changes
+- [x] Extract exact page border values from original DOCX XML (sz=24, space=24, color=auto, display=allPages, zOrder=front)
+- [x] Update template_classic.py page border: color=auto, display=allPages, zOrder=front (matches original exactly)
+- [x] Verify preview shows correct border after fix
+- [x] All tests passing (9/9)

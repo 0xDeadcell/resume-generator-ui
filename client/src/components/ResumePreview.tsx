@@ -5,15 +5,12 @@
  * Sends resume data to /api/preview which generates a DOCX and renders
  * each page to PNG via LibreOffice headless + pdftoppm.
  *
- * Features:
- * - 500ms debounce on input changes to avoid hammering the server
- * - Loading spinner with "Rendering…" message while waiting
- * - Multi-page navigation (prev / next)
- * - Error display with retry button
- * - Zoom in/out controls
+ * Fix: Uses JSON.stringify comparison to detect actual content changes
+ * rather than object reference equality, preventing spurious re-renders
+ * and ensuring every real edit triggers exactly one preview refresh.
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   ChevronLeft,
@@ -43,18 +40,32 @@ export default function ResumePreview({ contact, sections, formatting, template 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [zoomIdx, setZoomIdx] = useState(DEFAULT_ZOOM_IDX);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Use a ref to track the latest abort controller so we can cancel in-flight requests
   const abortRef = useRef<AbortController | null>(null);
+  // Track the last serialized payload to avoid redundant fetches
+  const lastPayloadRef = useRef<string>("");
+  // Track if a fetch is currently in-flight
+  const fetchingRef = useRef(false);
 
   const zoom = externalZoom ?? ZOOM_LEVELS[zoomIdx];
 
-  const fetchPreview = useCallback(async () => {
+  // Serialize the current props to a stable string for change detection
+  const payload = JSON.stringify({
+    template,
+    contact,
+    sections,
+    formatting_overrides: formatting ?? {},
+  });
+
+  const doFetch = async (payloadStr: string) => {
     // Cancel any in-flight request
     if (abortRef.current) {
       abortRef.current.abort();
     }
     const controller = new AbortController();
     abortRef.current = controller;
+    fetchingRef.current = true;
 
     setLoading(true);
     setError(null);
@@ -63,12 +74,7 @@ export default function ResumePreview({ contact, sections, formatting, template 
       const res = await fetch("/api/preview", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          template,
-          contact,
-          sections,
-          formatting_overrides: formatting ?? {},
-        }),
+        body: payloadStr,
         signal: controller.signal,
       });
 
@@ -87,14 +93,18 @@ export default function ResumePreview({ contact, sections, formatting, template 
       console.error("[ResumePreview] fetch error:", err);
       setError(err.message || "Preview failed");
     } finally {
+      fetchingRef.current = false;
       setLoading(false);
     }
-  }, [contact, sections, formatting, template]);
+  };
 
-  // Instant refresh: fire immediately but cancel any in-flight request first
+  // Fire a new preview fetch whenever the serialized payload actually changes
   useEffect(() => {
-    fetchPreview();
-  }, [fetchPreview]);
+    if (payload === lastPayloadRef.current) return; // No real change
+    lastPayloadRef.current = payload;
+    doFetch(payload);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [payload]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -102,6 +112,11 @@ export default function ResumePreview({ contact, sections, formatting, template 
       if (abortRef.current) abortRef.current.abort();
     };
   }, []);
+
+  // Manual refresh button — always re-fetches regardless of cache
+  const handleManualRefresh = () => {
+    doFetch(payload);
+  };
 
   const canPrev = currentPage > 0;
   const canNext = currentPage < pageCount - 1;
@@ -165,7 +180,7 @@ export default function ResumePreview({ contact, sections, formatting, template 
           size="icon"
           variant="ghost"
           className="h-6 w-6"
-          onClick={fetchPreview}
+          onClick={handleManualRefresh}
           disabled={loading}
           title="Refresh preview"
         >
@@ -175,7 +190,7 @@ export default function ResumePreview({ contact, sections, formatting, template 
 
       {/* Preview area */}
       <div className="flex-1 overflow-auto flex items-start justify-center p-4">
-        {/* Loading overlay */}
+        {/* Loading overlay — only shown when no pages yet */}
         {loading && pages.length === 0 && (
           <div className="flex flex-col items-center justify-center gap-3 text-muted-foreground mt-20">
             <Loader2 size={28} className="animate-spin text-primary/60" />
@@ -188,7 +203,7 @@ export default function ResumePreview({ contact, sections, formatting, template 
         {error && !loading && (
           <div className="flex flex-col items-center justify-center gap-3 mt-20">
             <p className="text-sm text-red-400">Preview failed: {error}</p>
-            <Button size="sm" variant="outline" onClick={fetchPreview} className="gap-2">
+            <Button size="sm" variant="outline" onClick={handleManualRefresh} className="gap-2">
               <RefreshCw size={12} />
               Retry
             </Button>
@@ -198,7 +213,7 @@ export default function ResumePreview({ contact, sections, formatting, template 
         {/* Page image */}
         {pages.length > 0 && (
           <div className="relative">
-            {/* Loading shimmer overlay when refreshing */}
+            {/* Loading shimmer overlay when refreshing existing preview */}
             {loading && (
               <div className="absolute inset-0 bg-background/40 flex items-center justify-center z-10 rounded">
                 <Loader2 size={20} className="animate-spin text-primary/60" />
