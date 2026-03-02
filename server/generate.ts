@@ -305,6 +305,153 @@ router.post("/api/preview", async (req, res) => {
 });
 
 /**
+ * POST /api/preview/pagecount
+ * Same as /api/preview but returns only the page count (no image data).
+ * Used by the fit-to-one-page feature to check page count without downloading images.
+ */
+router.post("/api/preview/pagecount", async (req, res) => {
+  let docxPath: string | null = null;
+  let pdfPath: string | null = null;
+
+  try {
+    const { template = "classic", contact, sections, formatting_overrides } = req.body;
+
+    if (!contact || !sections) {
+      return res.status(400).json({ error: "Missing contact or sections" });
+    }
+
+    // Check cache first
+    const cacheKey = createHash("sha256")
+      .update(JSON.stringify({ template, contact, sections, formatting_overrides }))
+      .digest("hex");
+    const cached = previewCache.get(cacheKey);
+    if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+      return res.json({ pageCount: cached.pages.length });
+    }
+
+    // Generate DOCX
+    try {
+      docxPath = generateDocx(contact, sections, formatting_overrides, template);
+    } catch (pyErr: any) {
+      const detail = pyErr.stderr || pyErr.stdout || pyErr.message || String(pyErr);
+      return res.status(500).json({ error: "DOCX generation failed", detail });
+    }
+
+    // Convert DOCX → PDF via OnlyOffice x2t
+    try {
+      pdfPath = convertDocxToPdfX2t(docxPath);
+    } catch (x2tErr: any) {
+      return res.status(500).json({ error: "PDF conversion failed", detail: x2tErr.message });
+    }
+
+    // Count pages via pdftoppm
+    const pngPrefix = join(tmpdir(), `pagecount_${randomBytes(6).toString("hex")}_page`);
+    const cleanEnv = buildCleanEnv();
+    try {
+      execSync(
+        `pdftoppm -r 72 -png "${pdfPath}" "${pngPrefix}"`,
+        { timeout: 30000, encoding: "utf-8", env: cleanEnv }
+      );
+    } catch (ppmErr: any) {
+      return res.status(500).json({ error: "PDF to PNG conversion failed", detail: ppmErr.message });
+    }
+
+    // Count pages
+    let pageCount = 0;
+    for (let i = 1; i <= 20; i++) {
+      const candidates = [
+        `${pngPrefix}-${i}.png`,
+        `${pngPrefix}-0${i}.png`,
+        `${pngPrefix}-00${i}.png`,
+      ];
+      const found = candidates.find(f => existsSync(f));
+      if (!found) break;
+      pageCount++;
+      try { unlinkSync(found); } catch {}
+    }
+
+    res.json({ pageCount });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message || "Unknown error" });
+  } finally {
+    if (docxPath) { try { unlinkSync(docxPath); } catch {} }
+    if (pdfPath)  { try { unlinkSync(pdfPath);  } catch {} }
+  }
+});
+
+/**
+ * POST /api/preview/upload
+ * Accepts a DOCX file upload (multipart/form-data, field name "file"),
+ * renders it via OnlyOffice x2t, and returns page images as base64 data URIs.
+ * Used by the compare-with-original feature.
+ */
+router.post("/api/preview/upload", async (req, res) => {
+  let docxPath: string | null = null;
+  let pdfPath: string | null = null;
+
+  try {
+    // req.body is a Buffer from express.raw() middleware configured in index.ts
+    const docxBuf: Buffer = Buffer.isBuffer(req.body) ? req.body : Buffer.from(req.body || "");
+
+    if (docxBuf.length === 0) {
+      return res.status(400).json({ error: "No file data received" });
+    }
+
+    // Write to temp file
+    const id = randomBytes(8).toString("hex");
+    docxPath = join(tmpdir(), `upload_${id}.docx`);
+    writeFileSync(docxPath, docxBuf);
+
+    // Convert DOCX → PDF via OnlyOffice x2t
+    try {
+      pdfPath = convertDocxToPdfX2t(docxPath);
+    } catch (x2tErr: any) {
+      return res.status(500).json({ error: "PDF conversion failed", detail: x2tErr.message });
+    }
+
+    // Convert PDF → PNG pages
+    const pngPrefix = join(tmpdir(), `upload_preview_${id}_page`);
+    const cleanEnv = buildCleanEnv();
+    try {
+      execSync(
+        `pdftoppm -r 150 -png "${pdfPath}" "${pngPrefix}"`,
+        { timeout: 30000, encoding: "utf-8", env: cleanEnv }
+      );
+    } catch (ppmErr: any) {
+      return res.status(500).json({ error: "PDF to PNG conversion failed", detail: ppmErr.message });
+    }
+
+    const pageBuffers: Buffer[] = [];
+    for (let i = 1; i <= 20; i++) {
+      const candidates = [
+        `${pngPrefix}-${i}.png`,
+        `${pngPrefix}-0${i}.png`,
+        `${pngPrefix}-00${i}.png`,
+      ];
+      const found = candidates.find(f => existsSync(f));
+      if (!found) break;
+      pageBuffers.push(readFileSync(found));
+      try { unlinkSync(found); } catch {}
+    }
+
+    if (pageBuffers.length === 0) {
+      return res.status(500).json({ error: "No PNG pages produced" });
+    }
+
+    const pages = pageBuffers.map(buf => `data:image/png;base64,${buf.toString("base64")}`);
+    console.log(`[upload-preview] Rendered ${pages.length} page(s) from uploaded DOCX`);
+    res.json({ pages, pageCount: pages.length });
+
+  } catch (err: any) {
+    console.error("[upload-preview] Unexpected error:", err);
+    res.status(500).json({ error: err.message || "Unknown error" });
+  } finally {
+    if (docxPath) { try { unlinkSync(docxPath); } catch {} }
+    if (pdfPath)  { try { unlinkSync(pdfPath);  } catch {} }
+  }
+});
+
+/**
  * GET /api/templates
  * Returns a list of all saved custom templates (from the templates directory).
  * Each entry: { id, label, description, defaults, createdAt }

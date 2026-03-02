@@ -473,13 +473,17 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Preview body — LibreOffice-rendered, managed inside ResumePreview */}
+        {/* Preview body — OnlyOffice-rendered, managed inside ResumePreview */}
         <div className="flex-1 overflow-hidden flex flex-col">
           <ResumePreview
             contact={contact}
             sections={sections.filter(s => !(s as any)._deleted)}
             formatting={formattingOverrides}
             template={selectedTemplate}
+            onFormattingChange={(overrides) => {
+              setFormattingOverrides(prev => ({ ...prev, ...overrides }));
+              addDebug("success", `Fit-to-page applied margins: ${JSON.stringify(overrides)}`);
+            }}
           />
         </div>
       </div>

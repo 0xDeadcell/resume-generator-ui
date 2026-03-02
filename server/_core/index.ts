@@ -34,6 +34,9 @@ async function startServer() {
   // Configure body parser with larger size limit for file uploads
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
+  // Raw body parser for DOCX file uploads (must be before generateRouter)
+  app.use("/api/preview/upload", express.raw({ type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", limit: "20mb" }));
+  app.use("/api/preview/upload", express.raw({ type: "application/octet-stream", limit: "20mb" }));
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
   // DOCX/PDF generation endpoint

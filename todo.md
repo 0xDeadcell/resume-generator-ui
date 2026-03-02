@@ -121,3 +121,10 @@
 - [x] Fixed Professional Development: added bef=3pt (60 twips) before each item matching original
 - [x] Reverted profile alignment to justified (both) — XML showed left but rendered reference is clearly justified
 - [x] All 9 tests passing
+
+## Round 14: New Features
+- [x] Inline bold/italic/bullet toolbar in SectionEditor (Ctrl+B, Ctrl+I shortcuts; wraps selection or inserts at cursor)
+- [x] Fit-to-one-page button: calls /api/preview/pagecount with decreasing margins (0.5"→0.25"), applies smallest that fits on 1 page
+- [x] Compare-with-original mode: upload any .docx, render via OnlyOffice x2t, show side-by-side with generated preview with page navigation
+- [x] Added /api/preview/pagecount and /api/preview/upload server endpoints
+- [x] All 9 tests passing (TypeScript clean)
