@@ -114,3 +114,10 @@
 
 ## Round 12: Bug Fixes
 - [x] Fix duplicate React key `classic` in ExportPanel template selector — deduplicate allTemplates so custom templates with same id as built-in override the built-in entry
+
+## Round 13: Full Preview vs Word Match
+- [x] Generated DOCX and rendered via OnlyOffice x2t; compared with original reference also rendered via OnlyOffice
+- [x] Fixed Technical Skills: bold labels now 8pt (sz=16), values 9pt (sz=18) matching original DOCX XML
+- [x] Fixed Professional Development: added bef=3pt (60 twips) before each item matching original
+- [x] Reverted profile alignment to justified (both) — XML showed left but rendered reference is clearly justified
+- [x] All 9 tests passing
